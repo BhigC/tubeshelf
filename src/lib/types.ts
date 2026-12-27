@@ -91,5 +91,16 @@ export const SponsorSlotRequestSchema = z.object({
   brand: z.string().trim().min(1).max(60),
   priceUsd: z.number().positive(),
   sponsorCpaUsd: z.number().positive(),
-  affiliateUrl: z.string().url().optional(),
+  affiliateUrl: z
+    .string()
+    .url()
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }, 'Affiliate URL must use http or https')
+    .optional(),
 });

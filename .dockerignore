@@ -7,5 +7,7 @@ docs
 tests
 coverage
 *.tsbuildinfo
-.env*.local
+.env
+.env.*
+!.env.example
 README.md

@@ -3,6 +3,7 @@ node_modules
 out
 .env
 .env.local
+next-env.d.ts
 .superpowers/
 .DS_Store
 tsconfig.tsbuildinfo
