@@ -359,7 +359,24 @@ export function AgoraStage({
             setRemoteUsers((prev) => prev.filter((item) => item.uid !== user.uid));
           });
 
-          await client.join(appId, `tubeshelf-${roomSlug}`, null, null);
+          const channelName = `tubeshelf-${roomSlug}`.slice(0, 64);
+          let token: string | null = null;
+          let uid: number | null = null;
+
+          const tokenRes = await fetch('/api/agora/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ channelName }),
+          });
+          if (tokenRes.ok) {
+            const tokenPayload = (await tokenRes.json().catch(() => null)) as
+              | { token?: string | null; uid?: number | null }
+              | null;
+            token = tokenPayload?.token ?? null;
+            uid = typeof tokenPayload?.uid === 'number' ? tokenPayload.uid : null;
+          }
+
+          await client.join(appId, channelName, token, uid);
           agoraClientRef.current = client;
           setActiveEngine('agora');
 

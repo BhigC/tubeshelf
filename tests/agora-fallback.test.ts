@@ -174,3 +174,44 @@ describe('formatTimestamp', () => {
     expect(formatTimestamp(3661)).toBe('1:01:01');
   });
 });
+
+describe('POST /api/agora/token', () => {
+  const origAppId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
+  const origCert = process.env.AGORA_APP_CERTIFICATE;
+
+  afterEach(() => {
+    if (origAppId === undefined) delete process.env.NEXT_PUBLIC_AGORA_APP_ID;
+    else process.env.NEXT_PUBLIC_AGORA_APP_ID = origAppId;
+    if (origCert === undefined) delete process.env.AGORA_APP_CERTIFICATE;
+    else process.env.AGORA_APP_CERTIFICATE = origCert;
+  });
+
+  it('returns 400 on invalid channelName', async () => {
+    const { POST } = await import('@/app/api/agora/token/route');
+    const req = new Request('http://localhost/api/agora/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channelName: '' }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+  });
+
+  it('mints a signed RTC token when App ID and Certificate are configured', async () => {
+    process.env.NEXT_PUBLIC_AGORA_APP_ID = '5b15e4bb010d4d72824f4342f993090a';
+    process.env.AGORA_APP_CERTIFICATE = '0123456789abcdef0123456789abcdef';
+    const { POST } = await import('@/app/api/agora/token/route');
+    const req = new Request('http://localhost/api/agora/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channelName: 'tubeshelf-wok-seared-basics', uid: 42 }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string; uid: number; mode: string };
+    expect(typeof body.token).toBe('string');
+    expect(body.token.length).toBeGreaterThan(20);
+    expect(body.uid).toBe(42);
+    expect(body.mode).toBe('secured');
+  });
+});
