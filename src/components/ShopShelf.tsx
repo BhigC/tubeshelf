@@ -134,7 +134,7 @@ export function ShopShelf({
           </h2>
         </div>
         <p className="mt-1 text-xs text-[var(--text-muted)]">
-          One-click sandbox checkout — no login required.
+          Instant sandbox checkout, no login needed.
         </p>
       </div>
 
@@ -150,7 +150,7 @@ export function ShopShelf({
             />
             <div className="text-xs leading-relaxed">
               <p className="font-medium text-[var(--success)]">
-                Order confirmed —{' '}
+                Order confirmed.{' '}
                 <span className="font-mono tabular-nums">
                   +${lastOrder.creatorShareUsd.toFixed(2)}
                 </span>{' '}
@@ -313,7 +313,9 @@ export function ShopShelf({
               <span>
                 {pendingKey === 'bundle'
                   ? 'Completing bundle...'
-                  : `Buy All ${items.length} Lesson Tools (10% off)`}
+                  : items.length === 1
+                    ? 'Buy Lesson Tool (10% off)'
+                    : `Buy All ${items.length} Lesson Tools (10% off)`}
               </span>
             </span>
             <span className="flex shrink-0 items-baseline gap-1.5 font-mono tabular-nums">

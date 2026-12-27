@@ -162,7 +162,7 @@ export default function BrandsPage() {
       setFormError('Choose a classroom room first.');
       return;
     }
-    if (!Number.isInteger(parsedTimestamp) || parsedTimestamp < 0) {
+    if (timestampSec.trim() === '' || !Number.isInteger(parsedTimestamp) || parsedTimestamp < 0) {
       setFormError('Timestamp must be a whole number of seconds (0 or higher).');
       return;
     }
@@ -245,11 +245,11 @@ export default function BrandsPage() {
 
         <section
           aria-label="Platform metrics"
-          className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6"
+          className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5"
         >
-          <div className="rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
             <p className="text-sm text-[var(--text-muted)]">Total Classroom GMV</p>
-            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-[var(--text-primary)]">
+            <p className="mt-2 truncate font-mono text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)] lg:text-[28px]">
               {isLoading ? '—' : `$${metrics.totalGmv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -261,11 +261,11 @@ export default function BrandsPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
             <p className="text-sm text-[var(--text-muted)]">
-              Avg Timestamp Conversion Rate
+              Avg Timestamp Conversion
             </p>
-            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-[var(--primary)]">
+            <p className="mt-2 truncate font-mono text-2xl font-semibold tracking-tight tabular-nums text-[var(--primary)] lg:text-[28px]">
               {isLoading ? '—' : `${metrics.avgCvrPct.toFixed(1)}%`}
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -273,9 +273,9 @@ export default function BrandsPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] p-5">
             <p className="text-sm text-[var(--text-muted)]">Creator Payouts (75%)</p>
-            <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-[var(--success)]">
+            <p className="mt-2 truncate font-mono text-2xl font-semibold tracking-tight tabular-nums text-[var(--success)] lg:text-[28px]">
               {isLoading ? '—' : `$${metrics.creatorPayouts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -320,16 +320,16 @@ export default function BrandsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto border-t border-[var(--border-main)]">
-              <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="bg-[#1c1c1c] text-xs font-medium text-[var(--text-muted)]">
-                    <th className="px-5 py-3 sm:px-6">Room</th>
-                    <th className="px-4 py-3">Timestamp</th>
-                    <th className="px-4 py-3">Active Product &amp; Brand</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Purchases</th>
-                    <th className="px-4 py-3 text-right">Est. ROAS</th>
-                    <th className="px-5 py-3 text-right sm:px-6">Action</th>
+                    <th className="px-4 py-3 sm:px-5">Room</th>
+                    <th className="px-3 py-3">Time</th>
+                    <th className="px-3 py-3">Product &amp; Brand</th>
+                    <th className="hidden px-3 py-3 sm:table-cell">Status</th>
+                    <th className="hidden px-3 py-3 text-right lg:table-cell">Purchases</th>
+                    <th className="hidden px-3 py-3 text-right lg:table-cell">Est. ROAS</th>
+                    <th className="px-4 py-3 text-right sm:px-5">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -345,7 +345,7 @@ export default function BrandsPage() {
                         key={`${row.room.slug}-${row.item.id}`}
                         className="border-t border-[var(--border-main)] transition-colors hover:bg-[rgba(255,255,255,0.02)]"
                       >
-                        <td className="px-5 py-3.5 sm:px-6">
+                        <td className="px-4 py-3.5 sm:px-5">
                           <Link
                             href={`/room/${row.room.slug}`}
                             className="font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--primary)]"
@@ -356,10 +356,10 @@ export default function BrandsPage() {
                             {row.room.creatorName}
                           </p>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs tabular-nums text-[var(--primary)]">
+                        <td className="whitespace-nowrap px-3 py-3.5 font-mono text-xs tabular-nums text-[var(--primary)]">
                           {formatTimestamp(row.item.timestampSec)}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-3 py-3.5">
                           <p className="font-medium text-[var(--text-primary)]">
                             {row.item.name}
                           </p>
@@ -368,9 +368,17 @@ export default function BrandsPage() {
                             <span className="font-mono tabular-nums text-[var(--text-secondary)]">
                               ${row.item.priceUsd.toFixed(2)}
                             </span>
+                            <span className="lg:hidden">
+                              {' '}·{' '}
+                              <span className="font-mono tabular-nums">
+                                {row.item.purchases}
+                              </span>{' '}
+                              sold
+                              {estRoas !== null ? ` · ${estRoas.toFixed(1)}x` : ''}
+                            </span>
                           </p>
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="hidden whitespace-nowrap px-3 py-3.5 sm:table-cell">
                           {isSponsored ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(126,179,193,0.14)] px-2.5 py-1 text-xs font-medium text-[var(--primary)]">
                               <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -382,10 +390,10 @@ export default function BrandsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[var(--text-secondary)]">
+                        <td className="hidden whitespace-nowrap px-3 py-3.5 text-right font-mono tabular-nums text-[var(--text-secondary)] lg:table-cell">
                           {row.item.purchases}
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="hidden whitespace-nowrap px-3 py-3.5 text-right lg:table-cell">
                           {estRoas !== null ? (
                             <span className="font-mono font-medium tabular-nums text-[var(--success)]">
                               {estRoas.toFixed(1)}x
@@ -399,7 +407,7 @@ export default function BrandsPage() {
                             <span className="text-xs text-[var(--text-muted)]">Organic</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-right sm:px-6">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right sm:px-5">
                           <button
                             type="button"
                             onClick={() => handleSelectSlot(row)}

@@ -35,12 +35,8 @@ export function QuizBar({
       setSelectedIndex(null);
       return;
     }
-    setSelectedIndex(
-      completedStepIds.includes(currentStep.id)
-        ? currentStep.quiz.correctIndex
-        : null,
-    );
-  }, [currentStep?.id, completedStepIds]);
+    setSelectedIndex(isCompleted ? currentStep.quiz.correctIndex : null);
+  }, [currentStep?.id, isCompleted]);
 
   const masteryPct =
     steps.length === 0
@@ -165,7 +161,7 @@ export function QuizBar({
 
         {answeredWrong && (
           <p className="mt-3 rounded-xl bg-[rgba(219,128,144,0.1)] px-3.5 py-2.5 text-sm text-[var(--error)]">
-            Not quite — give another answer a try.
+            Not quite. Try another answer.
           </p>
         )}
       </div>

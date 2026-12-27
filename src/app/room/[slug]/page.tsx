@@ -98,19 +98,19 @@ export default function ClassroomPage() {
     if (!isAutoAdvancing || !room) return;
 
     const timer = window.setInterval(() => {
-      setCurrentSec((prev) => {
-        if (prev + 1 >= room.durationSec) {
-          setIsAutoAdvancing(false);
-          return room.durationSec;
-        }
-        return prev + 1;
-      });
+      setCurrentSec((prev) => Math.min(prev + 1, room.durationSec));
     }, 1000);
 
     return () => {
       window.clearInterval(timer);
     };
   }, [isAutoAdvancing, room]);
+
+  useEffect(() => {
+    if (isAutoAdvancing && room && currentSec >= room.durationSec) {
+      setIsAutoAdvancing(false);
+    }
+  }, [isAutoAdvancing, room, currentSec]);
 
   const currentStepIndex = useMemo(() => {
     if (!room || room.steps.length === 0) return 0;

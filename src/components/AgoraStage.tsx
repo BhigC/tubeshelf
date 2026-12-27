@@ -460,10 +460,7 @@ export function AgoraStage({
 
   const isAgoraLive = activeEngine === 'agora' && isJoined;
   const displayedLearners = isJoined ? activeLearners + 1 : activeLearners;
-  const raisedLabels = [
-    ...(handRaised ? ['You'] : []),
-    ...remoteRaisedBy.filter((name) => name !== 'You'),
-  ];
+  const remoteRaisedLabels = remoteRaisedBy.filter((name) => name !== 'You');
 
   return (
     <section
@@ -559,10 +556,12 @@ export function AgoraStage({
           </p>
         )}
 
-        {raisedLabels.length > 0 && !handRaised && (
+        {remoteRaisedBy.filter((name) => name !== 'You').length > 0 && (
           <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--secondary)]">
             <Hand className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{raisedLabels.join(', ')} raised a hand</span>
+            <span>
+              {remoteRaisedBy.filter((name) => name !== 'You').join(', ')} raised a hand
+            </span>
           </p>
         )}
       </div>
