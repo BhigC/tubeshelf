@@ -1,0 +1,12 @@
+graph LR
+  User["Learner / Creator"] -->|Paste YouTube URL| Home["Home (/)"]
+  Home -->|POST /api/rooms/generate| Extractor["YouTube oEmbed + Gemini / Fallback"]
+  Extractor -->|Save 4 steps & 4 tools| Store["Room Store + localStorage"]
+  Store -->|Load room| Room["Live Classroom (/room/[slug])"]
+  Room -->|Embed & sync chapters| YT["YouTube IFrame Player"]
+  Room -->|POST /api/agora/token| TokenAPI["Agora Token Route (Secured Mode)"]
+  TokenAPI -->|Signed 1h RTC token| Agora["Agora Cloud RTC"]
+  Room -->|1-click Buy / 10% Kit| Orders["POST /api/orders (75/15/10 Split)"]
+  Orders -->|Update live earnings| Store
+  Brand["E-Commerce Brand"] -->|Select timestamp slot| BrandsUI["Brand Portal (/brands)"]
+  BrandsUI -->|POST /api/sponsors| Store

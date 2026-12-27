@@ -1,96 +1,102 @@
 # TubeShelf
 
-Turn any YouTube tutorial into a live, shoppable classroom with synced chapters, quick checks, live voice/video study rooms, and timestamped product shelves.
+Turn any YouTube tutorial into a live, shoppable Agora watch-along classroom.
 
-## Problem & Solution
-
-Millions of people learn cooking, coding, and filmmaking from YouTube tutorials, yet three gaps remain:
-
-1. **Creators lose revenue** by burying affiliate links inside collapsed description boxes instead of featuring gear when learners actually see it used.
-2. **Learners watch alone** with no structured checkpoints, quick quizzes, or live peers to ask questions mid-step.
-3. **Brands guess at attribution** instead of sponsoring the exact timestamp where their tool solves a real problem.
-
-TubeShelf closes all three gaps with zero login friction: paste any YouTube URL on `/`, and TubeShelf builds a live room with 4 interactive chapters, comprehension checks, an Agora-ready watch-together stage, and a shoppable shelf synced to the current timestamp.
-
-## Business Model (B2B2C)
-
-Every product or bundle sale uses an exact penny-safe revenue split:
-
-- **75% Creator** — paid from Day 1, no minimum follower count.
-- **15% Platform** — funds hosting, extraction, and checkout infrastructure.
-- **10% Brand & Learner Pool** — funds referral rebates and co-marketing incentives.
-
-Buying all tools in a lesson triggers an automatic **10% bundle discount** before the 75/15/10 split.
-
-On the B2B side (`/brands`), sponsors inspect live classroom inventory, conversion rates, and estimated ROAS, then book a **timestamped product placement** (`POST /api/sponsors`) at the exact second a tool appears on screen.
+Small YouTube educators earn \$0 until they pass 1,000 subscribers and 4,000 watch hours. Viewers watching cooking, coding, or camera tutorials leave to hunt for the tools shown on screen, so creators capture nothing and brands miss high-intent buyers. TubeShelf fixes both sides: paste any YouTube tutorial link to open a live Agora voice/video classroom with chapter Quick Checks and a timestamp-synced product shelf where creators keep **75%** from Day 1.
 
 ## Architecture
 
-- **Frontend:** Next.js 15 App Router, React 19, Tailwind CSS v4, `lucide-react` icons, and Google Fonts (`Space Grotesk`, `IBM Plex Sans`, `IBM Plex Mono`).
-- **API & Store:** 5 App Router route handlers backed by Zod validation and an in-memory store seeded with 3 live classrooms (`wok-seared-basics`, `fullstack-desk-setup`, `cinema-lighting-101`). Generated and updated rooms also sync to `localStorage` (`tubeshelf:rooms`) for resilience across serverless restarts.
-- **Extraction Pipeline:** Fetches real title/author/thumbnail via YouTube oEmbed, attempts structured chapter/quiz/tool generation via Gemini 2.0 Flash when `GEMINI_API_KEY` is set, and falls back deterministically to curated category templates within a 3-second timeout.
-- **Live Watch Together:** Uses `agora-rtc-sdk-ng` when `NEXT_PUBLIC_AGORA_APP_ID` is configured. Without a key, it gracefully uses local browser camera/mic preview plus `BroadcastChannel` for live chat, hand raises, seek sync, and order notifications across tabs.
+![TubeShelf Architecture](diagrams/tubeshelf-architecture.png)
 
-### Pages & API Routes
+Source files: [Mermaid source](diagrams/tubeshelf-architecture.mmd) · [Editable Excalidraw scene](diagrams/tubeshelf-architecture.excalidraw) · [SVG](diagrams/tubeshelf-architecture.svg).
 
-- `/` — Paste any YouTube link or enter a live seeded room.
-- `/room/[slug]` — Embedded YouTube player, chapter timeline with auto-advance clock, `QuizBar`, `AgoraStage`, and `ShopShelf`.
-- `/brands` — Dynamic GMV/CVR/payout metrics, live inventory table, and inline timestamp sponsor form.
-- `GET /api/rooms` — List classrooms.
-- `GET /api/rooms/[slug]` — Load a classroom by slug.
-- `POST /api/rooms/generate` — Generate a classroom from a YouTube URL.
-- `POST /api/orders` — Record a single-item or bundle sandbox order with exact 75/15/10 math.
-- `POST /api/sponsors` — Replace or sponsor the closest timestamp slot in a room.
+For the design trade-offs behind Secured Mode Agora tokens, penny-exact splits, and offline fallbacks, read [docs/explanation-architecture.md](docs/explanation-architecture.md).
 
-## Quickstart
+## Quickstart (Working App in 3 Steps)
 
-```bash
-npm install
-cp .env.example .env.local # optional — app runs without any API keys
-npm run dev
-```
+**Prerequisites:** Node.js 20+ and npm.
 
-Open `http://localhost:3000`.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Start the dev server:**
+   ```bash
+   npm run dev
+   ```
+3. **Open `http://localhost:3000`** (zero API keys required). Click any pre-loaded live room (`Wok Seared Basics`, `Full-Stack Desk & Dev Setup`, `Cinema Lighting 101`) or paste any public YouTube tutorial URL.
 
-### Checks
+### Enable Live Agora Cloud RTC & Gemini Extraction (Optional)
+
+Copy `.env.example` to `.env.local`:
 
 ```bash
-npm run typecheck
-npm test
-npm run build
+cp .env.example .env.local
 ```
 
-## Environment Variables
-
-Both keys in `.env.example` are optional:
-
-| Variable | Purpose | Default when unset |
+| Variable | Required | Effect |
 | --- | --- | --- |
-| `NEXT_PUBLIC_AGORA_APP_ID` | Enables live multi-user Agora Web SDK voice/video channels. | Local preview + `BroadcastChannel` room sync. |
-| `GEMINI_API_KEY` | Enables Gemini 2.0 Flash extraction for pasted YouTube links. | Deterministic category templates (`Cooking`, `Coding`, `Camera Gear`, `Fitness`, `General`). |
+| `NEXT_PUBLIC_AGORA_APP_ID` | Optional | Enables multi-user Agora Web SDK voice/video channels. Without it, TubeShelf runs local webcam/mic preview + `BroadcastChannel` multi-tab sync. |
+| `AGORA_APP_CERTIFICATE` | Optional | Enables Secured Mode (`App ID + Token`) via `POST /api/agora/token`, minting signed 1-hour RTC tokens per room. |
+| `GEMINI_API_KEY` | Optional | Uses Gemini 2.0 Flash (3s timeout) to extract chapters, quizzes, and tools from pasted YouTube links. Falls back cleanly to category templates when unset. |
 
-## Docker & CI
+## Core Surfaces
 
-Build and run the multi-stage standalone production image (Node 20 Alpine, non-root `nextjs` user, port `3000`):
+- **Home (`/`):** Paste any YouTube URL (`watch`, `youtu.be`, `shorts`, `embed`) to generate a live classroom, or join 3 pre-loaded rooms with zero login friction.
+- **Live Classroom (`/room/[slug]`):** Synced YouTube IFrame player, interactive chapter timeline, 1-tap EdTech **Quick Check** quizzes with mastery bar, **Watch Together** Agora RTC voice/video stage with Raise Hand and Live Q&A, and **Shop What's On Screen** timestamp-synced commerce.
+- **B2B Brand Portal (`/brands`):** Live GMV, timestamp conversion rate, and creator payout metrics, plus a **Sponsor This Timestamp** workflow that swaps a sponsored product directly into any room.
+
+## B2B2C Business Model
+
+1. **Marketplace Take-Rate (15%):** Every individual tool or 10%-off Full Lesson Kit purchase splits automatically with exact 2-decimal penny conservation:
+   - **75%** Creator payout (Day 1, no 1,000-sub wall)
+   - **15%** TubeShelf platform fee
+   - **10%** Brand & referral pool
+2. **B2B Timestamp Sponsorships (`/brands`):** E-commerce brands pay CPA (\$5–\$12/order) plus SaaS seats to place products at the exact second learners see them used in a tutorial.
+
+## API Overview
+
+Full request/response schemas and `curl` examples live in [docs/reference-api.md](docs/reference-api.md).
+
+| Method & Path | Purpose |
+| --- | --- |
+| `GET /api/rooms` | List all active rooms (seed + user-generated) |
+| `GET /api/rooms/[slug]` | Fetch a single room by slug |
+| `POST /api/rooms/generate` | Validate YouTube URL, extract chapters/tools, create room |
+| `POST /api/orders` | Record sandbox order, compute exact 75/15/10 split, update creator earnings |
+| `POST /api/sponsors` | Swap a sponsored product into a room timestamp |
+| `POST /api/agora/token` | Mint a signed 1-hour Agora RTC token for Secured Mode |
+
+## Verification & DevOps
 
 ```bash
-docker build -t tubeshelf .
-docker run -p 3000:3000 tubeshelf
+npm run typecheck   # tsc --noEmit (0 errors)
+npm test            # Vitest (42 unit & API tests)
+npm run build       # Next.js standalone production build
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every `push` and `pull_request` to execute `npm ci`, `npm run typecheck`, `npm test`, and `npm run build`.
+- **Docker:** Multi-stage Node 20 Alpine build in [Dockerfile](Dockerfile):
+  ```bash
+  docker build --build-arg NEXT_PUBLIC_AGORA_APP_ID=your_id -t tubeshelf .
+  docker run -p 3000:3000 -e AGORA_APP_CERTIFICATE=your_cert tubeshelf
+  ```
+- **CI:** GitHub Actions workflow in [.github/workflows/ci.yml](.github/workflows/ci.yml) runs `npm ci`, `typecheck`, `test`, and `build` on every push and pull request.
+
+## Documentation Index
+
+- [API Reference](docs/reference-api.md) (Reference)
+- [Architecture & Trade-Offs](docs/explanation-architecture.md) (Explanation)
+- [Design System (`DESIGN.md`)](DESIGN.md)
 
 ## Third-Party Acknowledgments
 
-TubeShelf builds on the following open-source libraries, SDKs, fonts, and public web APIs:
-
-- **Next.js** — App Router framework, server routes, and standalone build output.
-- **React & React DOM** — UI rendering and hooks.
-- **Tailwind CSS** — Styling and design token utilities.
-- **Zod** — Runtime request and AI response schema validation.
-- **Agora Web SDK (`agora-rtc-sdk-ng`)** — Real-time audio/video room transport.
-- **Lucide React** — Consistent vector UI icons.
-- **YouTube oEmbed & IFrame Player API** — Video metadata lookup and embedded playback.
-- **Google Fonts** — `Space Grotesk`, `IBM Plex Sans`, and `IBM Plex Mono`.
-- **Google Gemini 2.0 Flash API** *(optional)* — Structured lesson and product extraction.
-- **Vitest, jsdom & TypeScript** — Automated testing and static type checking.
+- **Next.js 15 & React 19** (MIT): App Router framework and UI runtime
+- **Tailwind CSS v4** (MIT): Utility styling
+- **Agora Web SDK (`agora-rtc-sdk-ng`) & `agora-token`**: Real-time audio/video channels and server-side RTC token signing
+- **Zod** (MIT): Request and response schema validation
+- **Lucide React** (ISC): Icon set
+- **YouTube oEmbed & IFrame Player API**: Video metadata and embedded playback
+- **Google Fonts (`Space Grotesk`, `IBM Plex Sans`, `IBM Plex Mono`)**: Typography
+- **Google Gemini API** (optional): Structured chapter and product extraction
+- **Vitest** (MIT): Unit and route-handler testing
+- **Color Palette**: Adapted from the `pgvx` warm-charcoal, glacier-teal, and terracotta palette
