@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --bg-default: #181818;
+  --bg-paper: #202020;
+  --bg-light: #262626;
+  --text-primary: #f5f5f4;
+  --text-secondary: rgba(245, 245, 244, 0.78);
+  --text-muted: rgba(245, 245, 244, 0.64);
+  --primary: #7eb3c1;
+  --primary-light: #a3c9d2;
+  --primary-dark: #5d99a8;
+  --primary-contrast: #0f242b;
+  --secondary: #d09372;
+  --secondary-light: #e2b095;
+  --secondary-dark: #a86f4f;
+  --secondary-contrast: #2b160c;
+  --success: #74bd97;
+  --warning: #e89a3e;
+  --error: #db8090;
+  --border-main: rgba(126, 179, 193, 0.18);
+  --border-strong: rgba(126, 179, 193, 0.32);
+}
+
+@theme inline {
+  --font-display: var(--font-display), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-sans), "IBM Plex Sans", sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", monospace;
+  --color-bg-default: var(--bg-default);
+  --color-bg-paper: var(--bg-paper);
+  --color-bg-light: var(--bg-light);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-secondary-dark: var(--secondary-dark);
+  --color-secondary-contrast: var(--secondary-contrast);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-border-main: var(--border-main);
+  --color-border-strong: var(--border-strong);
+}
+
+html {
+  background-color: var(--bg-default);
+  color: var(--text-primary);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 179, 193, 0.34) var(--bg-default);
+}
+
+body {
+  background-color: var(--bg-default);
+  color: var(--text-primary);
+  font-family: var(--font-sans), "IBM Plex Sans", sans-serif;
+  caret-color: var(--primary);
+}
+
+input,
+textarea {
+  caret-color: var(--primary);
+}
+
+::selection {
+  background-color: rgba(126, 179, 193, 0.32);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-default);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(126, 179, 193, 0.28);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-default);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(126, 179, 193, 0.48);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
