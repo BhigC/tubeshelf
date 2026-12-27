@@ -30,7 +30,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID?.trim();
+  const appId =
+    process.env.NEXT_PUBLIC_AGORA_APP_ID?.trim() ||
+    process.env.AGORA_APP_ID?.trim();
   const appCertificate = process.env.AGORA_APP_CERTIFICATE?.trim();
 
   if (!appId) {
