@@ -331,27 +331,47 @@ export default function HomePage() {
                     className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-main)] bg-[var(--bg-paper)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     <div
-                      className={`flex h-28 flex-col justify-between px-5 py-4 ${bandClass}`}
+                      className={`relative aspect-video w-full overflow-hidden ${bandClass}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <img
+                        src={room.thumbnailUrl}
+                        alt={room.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#181818]/90 via-[#181818]/25 to-[#181818]/55"
+                        aria-hidden="true"
+                      />
+
+                      <div className="absolute inset-x-4 top-3.5 flex items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${accentClass}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full bg-[#181818]/80 px-2.5 py-1 text-xs font-medium backdrop-blur-sm ${accentClass}`}
                         >
-                          <Icon className="h-4 w-4" aria-hidden="true" />
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{room.category}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#181818]/75 px-2.5 py-1 text-xs font-medium text-[var(--success)]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#181818]/85 px-2.5 py-1 text-xs font-medium text-[var(--success)] backdrop-blur-sm">
                           <Radio className="h-3 w-3" aria-hidden="true" />
                           <span className="font-mono tabular-nums">{room.activeLearners}</span>
                           <span>live</span>
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                      <div
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[#181818]/80 text-[var(--text-primary)] transition-transform duration-200 group-hover:scale-105 group-hover:border-[var(--primary)] group-hover:text-[var(--primary-light)]">
+                          <PlayCircle className="h-6 w-6" />
+                        </span>
+                      </div>
+
+                      <div className="absolute inset-x-4 bottom-3 flex items-center justify-between text-xs text-[var(--text-secondary)]">
                         <span>
                           {room.steps.length} steps · {room.items.length} tools
                         </span>
-                        <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded bg-[#181818]/80 px-1.5 py-0.5 font-mono tabular-nums">
                           <Clock className="h-3 w-3 opacity-80" aria-hidden="true" />
                           {formatTimestamp(room.durationSec)}
                         </span>
