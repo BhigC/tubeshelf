@@ -16,11 +16,29 @@ export interface ShopShelfProps {
   roomSlug: string;
   items: ShoppableItem[];
   currentSec: number;
+  activeStepId?: string;
   onOrderComplete: (order: OrderRecord, updatedRoom: ClassroomRoom) => void;
 }
 
-function getActiveItemId(items: ShoppableItem[], currentSec: number): string | null {
+export function getActiveItemId(
+  items: ShoppableItem[],
+  currentSec: number,
+  activeStepId?: string,
+): string | null {
   if (items.length === 0) return null;
+
+  if (activeStepId) {
+    const stepItems = items
+      .filter((item) => item.stepId === activeStepId)
+      .sort(
+        (a, b) =>
+          Math.abs(currentSec - a.timestampSec) -
+          Math.abs(currentSec - b.timestampSec),
+      );
+    if (stepItems.length > 0) {
+      return stepItems[0].id;
+    }
+  }
 
   const withinWindow = items
     .map((item) => ({
@@ -49,13 +67,14 @@ export function ShopShelf({
   roomSlug,
   items,
   currentSec,
+  activeStepId,
   onOrderComplete,
 }: ShopShelfProps) {
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const activeItemId = getActiveItemId(items, currentSec);
+  const activeItemId = getActiveItemId(items, currentSec, activeStepId);
   const bundleSplit =
     items.length > 0
       ? calculateOrderSplit(

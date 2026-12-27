@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.gitignore
+.superpowers
+docs
+tests
+coverage
+*.tsbuildinfo
+.env*.local
+README.md
