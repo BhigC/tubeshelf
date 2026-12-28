@@ -146,7 +146,7 @@ export default function HomePage() {
         return;
       }
 
-      saveLocalRoom(payload.room);
+      saveLocalRoom(payload.room, true);
       router.push(`/room/${payload.room.slug}`);
     } catch {
       setFormError('Could not reach the classroom builder. Please try again in a moment.');

@@ -15,7 +15,7 @@ import { Navbar } from '@/components/Navbar';
 import { QuizBar } from '@/components/QuizBar';
 import { getActiveItemId, ShopShelf } from '@/components/ShopShelf';
 import { formatTimestamp, type RoomSyncEvent } from '@/lib/agora';
-import { findLocalRoom, saveLocalRoom } from '@/lib/local-rooms';
+import { findLocalRoom, resolveRoomWithLocal, saveLocalRoom } from '@/lib/local-rooms';
 import type { ClassroomRoom, LessonStep, OrderRecord } from '@/lib/types';
 
 export default function ClassroomPage() {
@@ -63,8 +63,9 @@ export default function ClassroomPage() {
         if (!active) return;
 
         if (response.ok && payload?.room) {
-          setRoom(payload.room);
-          saveLocalRoom(payload.room);
+          const resolved = resolveRoomWithLocal(payload.room, slug) ?? payload.room;
+          setRoom(resolved);
+          saveLocalRoom(resolved);
           setNotFound(false);
           return;
         }
@@ -150,8 +151,28 @@ export default function ClassroomPage() {
 
   const handleOrderComplete = useCallback(
     (order: OrderRecord, updatedRoom: ClassroomRoom) => {
-      setRoom(updatedRoom);
-      saveLocalRoom(updatedRoom);
+      setRoom((prev) => {
+        // Preserve any locally-sponsored items if serverless instance was cold
+        const mergedRoom = prev
+          ? {
+              ...updatedRoom,
+              items: prev.items.map((existingItem) => {
+                const ordered = order.itemIds.includes(existingItem.id);
+                return ordered
+                  ? {
+                      ...existingItem,
+                      purchases: existingItem.purchases + 1,
+                      clicks: existingItem.clicks + 1,
+                    }
+                  : existingItem;
+              }),
+              earningsUsd: Math.round((prev.earningsUsd + order.creatorShareUsd) * 100) / 100,
+              totalOrders: prev.totalOrders + 1,
+            }
+          : updatedRoom;
+        saveLocalRoom(mergedRoom, true);
+        return mergedRoom;
+      });
       setSyncEventTrigger({
         type: 'order',
         buyerName: order.buyerName,

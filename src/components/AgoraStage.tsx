@@ -104,6 +104,22 @@ export function AgoraStage({
   const [hasVideoTrack, setHasVideoTrack] = useState(false);
   const [handRaised, setHandRaised] = useState(false);
   const [remoteRaisedBy, setRemoteRaisedBy] = useState<string[]>([]);
+  const [participantName, setParticipantName] = useState<string>('Learner');
+
+  useEffect(() => {
+    try {
+      const stored = window.sessionStorage.getItem('tubeshelf:participant-name');
+      if (stored) {
+        setParticipantName(stored);
+      } else {
+        const generated = `Learner #${Math.floor(100 + Math.random() * 900)}`;
+        window.sessionStorage.setItem('tubeshelf:participant-name', generated);
+        setParticipantName(generated);
+      }
+    } catch {
+      setParticipantName(`Learner #${Math.floor(100 + Math.random() * 900)}`);
+    }
+  }, []);
   const [remoteUsers, setRemoteUsers] = useState<IAgoraRTCRemoteUser[]>([]);
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -142,6 +158,16 @@ export function AgoraStage({
       if (prev.some((existing) => existing.id === message.id)) {
         return prev;
       }
+      const last = prev[prev.length - 1];
+      if (
+        last &&
+        last.role === 'system' &&
+        message.role === 'system' &&
+        last.text === message.text &&
+        Math.abs(Date.parse(message.createdAt) - Date.parse(last.createdAt)) < 3000
+      ) {
+        return prev;
+      }
       return [...prev, message];
     });
   };
@@ -175,9 +201,55 @@ export function AgoraStage({
       }
     });
 
-    syncChannelRef.current = channel;
+    const storageKey = `tubeshelf:sync:${roomSlug}`;
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key !== storageKey || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue) as { event?: RoomSyncEvent };
+        const event = parsed.event;
+        if (!event) return;
+        if (event.type === 'chat') {
+          appendMessage(event.message);
+        } else if (event.type === 'order') {
+          appendMessage({
+            id: `order-${event.buyerName}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            sender: 'Room update',
+            role: 'system',
+            text: `${event.buyerName} picked up lesson gear (+$${event.creatorShareUsd.toFixed(2)} sent to creator).`,
+            timestampSec: 0,
+            createdAt: new Date().toISOString(),
+          });
+        } else if (event.type === 'hand-raise') {
+          setRemoteRaisedBy((prev) => {
+            const without = prev.filter((name) => name !== event.sender);
+            return event.raised ? [...without, event.sender] : without;
+          });
+        }
+      } catch {
+        // Ignore malformed storage sync payloads
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    syncChannelRef.current = {
+      publish: (ev: RoomSyncEvent) => {
+        channel.publish(ev);
+        try {
+          window.localStorage.setItem(
+            storageKey,
+            JSON.stringify({ nonce: Date.now() + Math.random(), event: ev }),
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
+      },
+      close: () => {
+        window.removeEventListener('storage', handleStorage);
+        channel.close();
+      },
+    };
     return () => {
-      channel.close();
+      syncChannelRef.current?.close();
       syncChannelRef.current = null;
     };
   }, [roomSlug]);
@@ -451,7 +523,7 @@ export function AgoraStage({
     setHandRaised(nextRaised);
     syncChannelRef.current?.publish({
       type: 'hand-raise',
-      sender: 'You',
+      sender: participantName,
       raised: nextRaised,
     });
   };
@@ -463,7 +535,7 @@ export function AgoraStage({
 
     const message: ChatMessage = {
       id: `chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      sender: 'You',
+      sender: participantName,
       role: 'learner',
       text,
       timestampSec: Math.max(0, Math.floor(currentSec)),
@@ -477,7 +549,7 @@ export function AgoraStage({
 
   const isAgoraLive = activeEngine === 'agora' && isJoined;
   const displayedLearners = isJoined ? activeLearners + 1 : activeLearners;
-  const remoteRaisedLabels = remoteRaisedBy.filter((name) => name !== 'You');
+  const remoteRaisedLabels = remoteRaisedBy.filter((name) => name !== participantName);
 
   return (
     <section
@@ -573,11 +645,11 @@ export function AgoraStage({
           </p>
         )}
 
-        {remoteRaisedBy.filter((name) => name !== 'You').length > 0 && (
+        {remoteRaisedLabels.length > 0 && (
           <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--secondary)]">
             <Hand className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              {remoteRaisedBy.filter((name) => name !== 'You').join(', ')} raised a hand
+              {remoteRaisedLabels.join(', ')} raised a hand
             </span>
           </p>
         )}

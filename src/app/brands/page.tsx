@@ -215,7 +215,7 @@ export default function BrandsPage() {
           candidate.slug === updatedRoom.slug ? updatedRoom : candidate,
         ),
       );
-      saveLocalRoom(updatedRoom);
+      saveLocalRoom(updatedRoom, true);
       setLaunchedInfo({
         roomSlug: updatedRoom.slug,
         roomTitle: updatedRoom.title,
