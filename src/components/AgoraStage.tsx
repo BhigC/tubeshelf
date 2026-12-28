@@ -231,6 +231,36 @@ export function AgoraStage({
     };
 
     window.addEventListener('storage', handleStorage);
+
+    const eventsUrl = `/api/rooms/${encodeURIComponent(roomSlug)}/events`;
+    let active = true;
+
+    const pollServerEvents = async () => {
+      try {
+        const res = await fetch(eventsUrl, { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const data = (await res.json().catch(() => null)) as
+          | { messages?: ChatMessage[]; raisedHands?: string[] }
+          | null;
+        if (!data || !active) return;
+        if (Array.isArray(data.messages)) {
+          for (const msg of data.messages) {
+            appendMessage(msg);
+          }
+        }
+        if (Array.isArray(data.raisedHands)) {
+          setRemoteRaisedBy(data.raisedHands);
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    };
+
+    void pollServerEvents();
+    const pollTimer = window.setInterval(() => {
+      void pollServerEvents();
+    }, 2000);
+
     syncChannelRef.current = {
       publish: (ev: RoomSyncEvent) => {
         channel.publish(ev);
@@ -242,8 +272,17 @@ export function AgoraStage({
         } catch {
           // Ignore storage quota errors
         }
+        if (ev.type === 'chat' || ev.type === 'hand-raise' || ev.type === 'order') {
+          void fetch(eventsUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ev),
+          }).catch(() => {});
+        }
       },
       close: () => {
+        active = false;
+        window.clearInterval(pollTimer);
         window.removeEventListener('storage', handleStorage);
         channel.close();
       },
